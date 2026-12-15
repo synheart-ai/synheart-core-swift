@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, dev, feat/optimize-macos-ci]
+    branches: [main, dev]
     paths-ignore: &non_build_files
       - .github/dependabot.yml
       - '*.md'
@@ -37,7 +37,7 @@ jobs:
         run: |
           swift --version
           xcodebuild -version
-          echo "xcode=$(xcodebuild -version | awk '/^Build version / { print $3 }')" >> "$GITHUB_OUTPUT"
+          echo "xcode=$(xcodebuild -version | head -1 | tr ' ' '-')" >> "$GITHUB_OUTPUT"
 
       - name: Check source package artifacts
         run: bash scripts/check-source-package.sh
@@ -48,10 +48,10 @@ jobs:
           path: |
             .build
             ~/Library/Caches/org.swift.swiftpm
-          key: spm-ci-${{ runner.arch }}-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('Package.resolved') }}
+          key: spm-${{ runner.os }}-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('Package.resolved') }}
 
       - name: Build and test
-        run: swift test --disable-index-store -debug-info-format none
+        run: swift test
 
   example:
     name: Source-only iOS example
@@ -63,7 +63,7 @@ jobs:
         id: toolchain
         run: |
           xcodebuild -version
-          echo "xcode=$(xcodebuild -version | awk '/^Build version / { print $3 }')" >> "$GITHUB_OUTPUT"
+          echo "xcode=$(xcodebuild -version | head -1 | tr ' ' '-')" >> "$GITHUB_OUTPUT"
 
       - name: Prepare source-only iOS example app
         run: |
@@ -79,7 +79,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .derived
-          key: xcode-ci-${{ runner.arch }}-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('Package.resolved', 'ExampleApp/**/Package.resolved') }}
+          key: xcode-${{ runner.os }}-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('Package.resolved', 'ExampleApp/**/Package.resolved') }}
 
       - name: Build source-only iOS example app
         run: |
@@ -91,8 +91,6 @@ jobs:
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=YES \
             IPHONEOS_DEPLOYMENT_TARGET=16.0 \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            GCC_GENERATE_DEBUGGING_SYMBOLS=NO \
             CODE_SIGNING_ALLOWED=NO \
             build
 
