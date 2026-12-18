@@ -1146,7 +1146,7 @@ extension AppModel {
     }
 
     /// Score a night the person reports, the way a host runs its nightly loop
-    /// on runtime 0.45+:
+    /// on runtime 0.50+:
     ///
     /// 1. read the Sleep baselines — the last refresh built them from the
     ///    dates before today, so tonight is never in its own baseline;
