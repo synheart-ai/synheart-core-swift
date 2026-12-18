@@ -131,21 +131,30 @@ public struct ReadinessScoreInput: Sendable {
     /// ``BaselineRefs/maturity``), or `0` when it returns `nil`. At or below
     /// `0.30` the baseline counts as immature.
     public let baselineMaturity: Double
+    /// The day this score is for: the local wake date as days since
+    /// 1970-01-01, the same value as the night's `wakeCalendarDate` (see
+    /// ``Baselines/localEpochDay(_:timeZone:)``). The attach files the
+    /// uploaded snapshot under it (runtime 0.50.0); `nil` means today. Pass it
+    /// whenever the day isn't today, such as in a backfill, or the score lands
+    /// under the wrong day.
+    public let wakeCalendarDate: Int?
 
     public init(recoveryScore: Int, sleepScore: Int,
                 alignment: OvernightAlignment? = nil,
                 recoveryColdStart: Bool = false, sleepColdStart: Bool = false,
-                baselineMaturity: Double = 0) {
+                baselineMaturity: Double = 0,
+                wakeCalendarDate: Int? = nil) {
         self.recoveryScore = recoveryScore
         self.sleepScore = sleepScore
         self.alignment = alignment
         self.recoveryColdStart = recoveryColdStart
         self.sleepColdStart = sleepColdStart
         self.baselineMaturity = baselineMaturity
+        self.wakeCalendarDate = wakeCalendarDate
     }
 
     public func toJson() -> [String: Any] {
-        return [
+        var json: [String: Any] = [
             "recovery_score": min(max(recoveryScore, 0), 100),
             "sleep_score": min(max(sleepScore, 0), 100),
             "alignment": alignment?.toJson() as Any? ?? NSNull(),
@@ -154,6 +163,8 @@ public struct ReadinessScoreInput: Sendable {
             "baseline_maturity": baselineMaturity.isFinite
                 ? min(max(baselineMaturity, 0), 1) : 0.0,
         ]
+        if let wakeCalendarDate { json["wake_calendar_date"] = wakeCalendarDate }
+        return json
     }
 
     public func toJsonString() -> String {

@@ -151,9 +151,107 @@ public extension Synheart {
         return try? ReadinessScoreResult.fromJsonString(json)
     }
 
+    /// Attach a batch Sleep Score result for its night. It feeds the
+    /// runtime's 7-night median (each night counted once) and is queued for
+    /// upload at once as a daily snapshot under `wakeCalendarDate`: the
+    /// night's local wake date as days since 1970-01-01 (see
+    /// ``Baselines/localEpochDay(_:timeZone:)``). Without it the night is
+    /// counted but not queued for upload. No session or live frame is needed.
+    ///
+    /// Emitted frames no longer carry `sleep_score` (runtime 0.50.0), so keep
+    /// the score from ``computeSleepScore(_:)`` (or ``drainDailySnapshots()``)
+    /// to show it. Attaching the same night again replaces the queued score
+    /// until it is sent; once sent, the night is not sent again. After a
+    /// background attach, call ``Synheart/flushUploads(requireConsent:)`` so
+    /// the snapshot leaves before the process ends.
+    ///
+    /// Returns `0` on success; `-1` when the SDK is not initialized, the
+    /// runtime lacks the call, or the runtime could build no pipeline
+    /// (`INVALID_STATE`); `-2` when the result is not a sleep result the
+    /// runtime accepts.
     @discardableResult
-    static func attachSleepScore(_ result: SleepScoreResult) -> Int32 {
-        shared.coreRuntime?.bridge?.attachSleepScore(resultJson: result.toJsonString()) ?? -1
+    static func attachSleepScore(_ result: SleepScoreResult, wakeCalendarDate: Int? = nil) -> Int32 {
+        shared.coreRuntime?.bridge?.attachSleepScore(
+            resultJson: result.attachJsonString(wakeCalendarDate: wakeCalendarDate)
+        ) ?? -1
+    }
+
+    // MARK: - Uploading daily scores
+    //
+    // The compute calls above are stateless: the score stays on the device.
+    // The attach calls queue it for upload at once as a daily snapshot of its
+    // own, under a `daily` window spanning its local day (runtime 0.50.0). No
+    // session or emitted window is needed, and frames no longer carry these
+    // scores. Attaching a day again replaces its queued score until it is
+    // sent, and a sent day is not sent again. After a background attach,
+    // flush (`flushUploads`). Keep the returned result, or drain the
+    // snapshots (`drainDailySnapshots`), to show the score.
+
+    /// Whether the runtime can queue a Recovery Score for upload
+    /// (``attachRecoveryScore(_:)``). `false` before initialization and on a
+    /// runtime built without the physiological feature set.
+    static var attachRecoveryScoreAvailable: Bool {
+        shared.coreRuntime?.bridge?.attachRecoveryScoreJsonAvailable ?? false
+    }
+
+    /// Whether the runtime can queue a Readiness Score for upload
+    /// (``attachReadinessScore(_:)``).
+    static var attachReadinessScoreAvailable: Bool {
+        shared.coreRuntime?.bridge?.attachReadinessScoreJsonAvailable ?? false
+    }
+
+    /// Compute the Recovery Score for the night in `input` (its
+    /// `wakeCalendarDate`) and queue it for upload as that day's daily
+    /// snapshot. Returns the same result ``computeRecoveryScore(_:)`` would.
+    ///
+    /// `nil` when the runtime isn't ready or can't queue it (see
+    /// ``attachRecoveryScoreAvailable``), or when the night has no overnight
+    /// HR/HRV and the score abstains. Does not feed personalization; that is
+    /// ``attachRecoveryScoreToday(_:)``. A host that wants both calls both.
+    static func attachRecoveryScore(_ input: RecoveryScoreInput) -> RecoveryScoreResult? {
+        guard let raw = shared.coreRuntime?.bridge?.attachRecoveryScoreJson(inputJson: input.toJsonString()),
+              !raw.isEmpty, raw != "null" else { return nil }
+        return try? RecoveryScoreResult.fromJsonString(raw)
+    }
+
+    /// Compute the Readiness Score for the day in `input`
+    /// (``ReadinessScoreInput/wakeCalendarDate``, today when `nil`) and queue
+    /// it for upload as that day's daily snapshot. Returns the same result
+    /// ``computeReadinessScore(_:)`` would, or `nil` when the runtime isn't
+    /// ready or can't queue it (see ``attachReadinessScoreAvailable``).
+    static func attachReadinessScore(_ input: ReadinessScoreInput) -> ReadinessScoreResult? {
+        guard let raw = shared.coreRuntime?.bridge?.attachReadinessScoreJson(inputJson: input.toJsonString()),
+              !raw.isEmpty, raw != "null" else { return nil }
+        return try? ReadinessScoreResult.fromJsonString(raw)
+    }
+
+    /// Whether the runtime can hand over its daily snapshots
+    /// (``drainDailySnapshots()``, runtime 0.51.0 and later).
+    static var drainDailySnapshotsAvailable: Bool {
+        shared.coreRuntime?.bridge?.drainDailySnapshotsAvailable ?? false
+    }
+
+    /// Every daily snapshot built since the last call, oldest first.
+    ///
+    /// Each sleep, recovery and readiness attach, and each closed day's
+    /// strain, builds an HSI snapshot carrying that one score under a `daily`
+    /// window spanning its local day (`meta.snapshot_type` `DAILY`). No frame,
+    /// state stream, local timeline or space share carries it: this is how a
+    /// host keeps daily scores in its own history. They are the same
+    /// documents the upload queue receives, whether or not upload is set up or
+    /// cloud upload granted.
+    ///
+    /// A snapshot's `meta.ids.hsi_id` is fixed by the person, the score and
+    /// the day, so store them by that id: attaching a day again yields the
+    /// same id, which replaces the earlier copy. Drain after each attach, or
+    /// once after a backfill. The runtime holds at most 512 in memory (the
+    /// oldest dropped past that); a local data wipe, a subject change or a
+    /// logout discards undrained ones.
+    ///
+    /// Empty when there is none, the SDK is not initialized, or the runtime
+    /// predates the call (see ``drainDailySnapshotsAvailable``).
+    static func drainDailySnapshots() -> [[String: Any]] {
+        shared.coreRuntime?.bridge?.drainDailySnapshots() ?? []
     }
 
     @discardableResult

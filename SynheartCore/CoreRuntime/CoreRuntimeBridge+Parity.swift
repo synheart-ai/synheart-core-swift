@@ -77,6 +77,15 @@ private enum ParityRuntimeSymbols {
     static let attachSleepScore: HandleStringInt32? = CoreRuntimeBridge.lookupSymbol("synheart_core_attach_sleep_score_json")
     static let attachRecoveryScore: HandleUInt8Int32? = CoreRuntimeBridge.lookupSymbol("synheart_core_attach_recovery_score_today")
     static let clearRecoveryScore: HandleInt32? = CoreRuntimeBridge.lookupSymbol("synheart_core_clear_recovery_score_today")
+    // Compute AND queue the score for upload as that day's daily snapshot.
+    // They take the *input* JSON, not the result: recomputing is the
+    // runtime's only lossless path. Built only into runtimes with the
+    // physiological feature set, hence optional.
+    static let attachRecoveryScoreJson: HandleStringJson? = CoreRuntimeBridge.lookupSymbol("synheart_core_attach_recovery_score_json")
+    static let attachReadinessScoreJson: HandleStringJson? = CoreRuntimeBridge.lookupSymbol("synheart_core_attach_readiness_score_json")
+    // Every daily snapshot built since the last call, oldest first, as a JSON
+    // array; null when there is none (runtime 0.51.0). Optional.
+    static let drainDailySnapshots: HandleJson? = CoreRuntimeBridge.lookupSymbol("synheart_core_drain_daily_snapshots")
     static let lastSleepScore: HandleJson? = CoreRuntimeBridge.lookupSymbol("synheart_core_last_sleep_score_json")
 
     static let requestDataDeletion: RequestDataDeletion? = CoreRuntimeBridge.lookupSymbol("synheart_core_request_data_deletion")
@@ -250,6 +259,49 @@ extension CoreRuntimeBridge {
 
     func attachSleepScore(resultJson: String) -> Int32 {
         resultJson.withCString { ParityRuntimeSymbols.attachSleepScore?(runtimeHandle, $0) ?? -1 }
+    }
+
+    /// Whether the runtime can queue a Recovery Score for upload.
+    var attachRecoveryScoreJsonAvailable: Bool { ParityRuntimeSymbols.attachRecoveryScoreJson != nil }
+
+    /// Whether the runtime can queue a Readiness Score for upload.
+    var attachReadinessScoreJsonAvailable: Bool { ParityRuntimeSymbols.attachReadinessScoreJson != nil }
+
+    /// Compute a daily Recovery Score from `inputJson` and queue it for upload
+    /// as the daily snapshot of the night's wake date. Returns the
+    /// `RecoveryScoreResult` JSON, the same value ``computeRecoveryScore(inputJson:)``
+    /// returns.
+    ///
+    /// `nil` when the runtime lacks the symbol, when the input does not parse,
+    /// or when the night has no overnight HR/HRV and the score abstains. An
+    /// abstention leaves no native error behind; a parse failure does.
+    func attachRecoveryScoreJson(inputJson: String) -> String? {
+        guard let fn = ParityRuntimeSymbols.attachRecoveryScoreJson else { return nil }
+        return inputJson.withCString { consumeCString(fn(runtimeHandle, $0)) }
+    }
+
+    /// Compute a daily Readiness Score from `inputJson` and queue it for
+    /// upload as the daily snapshot of its `wake_calendar_date` (today when
+    /// absent). Returns the `ReadinessScoreResult` JSON, or `nil` when the
+    /// runtime lacks the symbol or the input does not parse.
+    func attachReadinessScoreJson(inputJson: String) -> String? {
+        guard let fn = ParityRuntimeSymbols.attachReadinessScoreJson else { return nil }
+        return inputJson.withCString { consumeCString(fn(runtimeHandle, $0)) }
+    }
+
+    /// Whether the runtime can hand over its daily snapshots (runtime 0.51.0).
+    var drainDailySnapshotsAvailable: Bool { ParityRuntimeSymbols.drainDailySnapshots != nil }
+
+    /// Every daily snapshot the runtime built since the last call, oldest
+    /// first. Empty when there is none or the runtime predates the call; a
+    /// null return from the runtime means "none", not a failure.
+    func drainDailySnapshots() -> [[String: Any]] {
+        guard let fn = ParityRuntimeSymbols.drainDailySnapshots,
+              let raw = CoreRuntimeBridge.consumeCString(fn(runtimeHandle)),
+              let data = raw.data(using: .utf8),
+              let values = try? JSONSerialization.jsonObject(with: data) as? [Any]
+        else { return [] }
+        return values.compactMap { $0 as? [String: Any] }
     }
 
     func attachRecoveryScoreToday(_ score: Int) -> Int32 {

@@ -446,6 +446,17 @@ public struct SleepScoreResult: Sendable {
               let value = String(data: data, encoding: .utf8) else { return "{}" }
         return value
     }
+
+    /// The JSON ``Synheart/attachSleepScore(_:wakeCalendarDate:)`` sends: the
+    /// runtime's `SleepScoreResult` wire format, plus `wake_calendar_date`
+    /// when given.
+    func attachJsonString(wakeCalendarDate: Int?) -> String {
+        var json = toJson()
+        if let wakeCalendarDate { json["wake_calendar_date"] = wakeCalendarDate }
+        guard let data = try? JSONSerialization.data(withJSONObject: json),
+              let value = String(data: data, encoding: .utf8) else { return "{}" }
+        return value
+    }
 }
 
 /// Wearable reference view over the Longitudinal SRM engine output.

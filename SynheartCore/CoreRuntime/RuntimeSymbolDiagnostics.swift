@@ -187,6 +187,10 @@ enum RuntimeSymbolManifest {
         "synheart_core_attach_sleep_score_json",
         "synheart_core_attach_recovery_score_today",
         "synheart_core_clear_recovery_score_today",
+        // Daily scores uploaded as their own snapshots (runtime 0.50.0+).
+        "synheart_core_attach_recovery_score_json",
+        "synheart_core_attach_readiness_score_json",
+        "synheart_core_drain_daily_snapshots",
         "synheart_core_last_sleep_score_json",
         // Data rights and research enrollment.
         "synheart_core_request_data_deletion",

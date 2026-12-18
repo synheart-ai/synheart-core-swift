@@ -78,6 +78,9 @@ public final class LongitudinalSrmModule {
             values.append((DailyMetric.sleepMidpointH, hours))
         }
 
+        // Vendor syncs usually run with no session open, and the runtime
+        // refuses every daily value without a pipeline.
+        if !values.isEmpty { bridge.ensurePipeline() }
         var stored = 0
         for (metric, value) in values {
             let rc = bridge.srmPushWearableDaily(
