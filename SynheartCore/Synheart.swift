@@ -2263,8 +2263,12 @@ public class Synheart {
     /// name ends with. A night belongs to the date the person woke on. Returns
     /// `0` stored, `1004` refused (unknown metric or a value that is not
     /// finite), `5002` outside the metric's bounds or of a stream the person
-    /// has not permitted, `-1` without a pipeline or runtime. Call
-    /// ``srmRefreshWearableReference(asOf:)`` once after a batch.
+    /// has not permitted, `-1` without a runtime or when no pipeline could be
+    /// built. Call ``srmRefreshWearableReference(asOf:)`` once after a batch.
+    ///
+    /// Builds the pipeline first when none is running: daily values arrive
+    /// from health-store pulls and vendor syncs with no session open, and the
+    /// runtime drops them (`-1`) without one.
     @discardableResult
     public static func srmPushWearableDaily(
         provider: String,
@@ -2275,6 +2279,7 @@ public class Synheart {
         timeZone: TimeZone = .current
     ) -> Int32 {
         let d = localDate(date, timeZone)
+        shared.coreRuntime?.bridge?.ensurePipeline()
         return shared.coreRuntime?.bridge?.srmPushWearableDaily(
             provider: provider, metric: metric,
             year: d.year, month: d.month, day: d.day,
@@ -2284,10 +2289,13 @@ public class Synheart {
 
     /// Rebuild the wearable reference from the daily values of the local dates
     /// before `asOf` (default: now), so no day is in its own baseline. Returns
-    /// `0`, `1004`, `-1` (no pipeline), or `nil` without the call.
+    /// `0`, `1004`, `-1` (no pipeline), or `nil` without the call. Builds the
+    /// pipeline first when none is running, as ``srmPushWearableDaily(provider:metric:date:value:vendorSummary:timeZone:)``
+    /// does.
     @discardableResult
     public static func srmRefreshWearableReference(asOf: Date = Date(), timeZone: TimeZone = .current) -> Int32? {
         let d = localDate(asOf, timeZone)
+        shared.coreRuntime?.bridge?.ensurePipeline()
         return shared.coreRuntime?.bridge?.srmRefreshWearableReference(year: d.year, month: d.month, day: d.day)
     }
 

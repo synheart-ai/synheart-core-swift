@@ -435,7 +435,7 @@ private struct CloudIngestionCard: View {
     }
 }
 
-/// The daily scores on runtime 0.45+ (C ABI 4.2): report last night to score
+/// The daily scores on runtime 0.50+ (C ABI 4.x): report last night to score
 /// it against the personal baselines the runtime keeps, and check Readiness
 /// takes its input.
 private struct DailyScoresCard: View {

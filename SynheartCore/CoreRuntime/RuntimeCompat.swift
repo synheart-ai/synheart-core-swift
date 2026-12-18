@@ -15,13 +15,18 @@ public enum RuntimeCompat {
     /// release every install hint recommends. Bump it when the bindings adopt a
     /// new symbol or a moved shape, or once they are verified on a newer
     /// release.
-    public static let writtenAgainst = "0.46.0"
+    public static let writtenAgainst = "0.51.0"
 
     /// Oldest runtime the bindings are known to load and behave on. Below this
     /// the SDK refuses to initialise rather than run with entrypoints that no
-    /// longer mean what the code assumes. `0.45.0` is the first runtime with
-    /// C ABI 4.2, which these bindings require.
-    public static let minimum = "0.45.0"
+    /// longer mean what the code assumes. `0.50.0` because from it each day's
+    /// sleep, recovery and readiness score is uploaded as its own daily
+    /// snapshot, filed under the wake date the attach passes, and the runtime
+    /// sends each day once; and the upload queue and consent token are kept
+    /// per `app_id`, so an app that moves a person to another project never
+    /// sends one project's queue with the other's credentials. 0.49 reports
+    /// the same ABI, so the version decides.
+    public static let minimum = "0.50.0"
 
     /// The C ABI this SDK requires, as `MAJOR.MINOR`. The runtime bumps MAJOR on
     /// any removal, rename or signature change and MINOR on additions only, so a
@@ -91,8 +96,9 @@ public enum RuntimeCompat {
     }
 
     /// Evaluate the linked runtime's `build_info`: its ABI against
-    /// ``requiredAbi`` when it reports one (runtime 0.33.0+), otherwise its
-    /// version against ``minimum``; then against ``writtenAgainst`` for status.
+    /// ``abiRange`` when it reports one (runtime 0.33.0+), then its version
+    /// against ``minimum`` (the ABI alone does not tell 0.49 from 0.50), then
+    /// against ``writtenAgainst`` for status.
     public static func check(buildInfo: [String: Any]?) -> RuntimeCompatResult {
         let raw = (buildInfo?["core_runtime"] as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -155,8 +161,9 @@ public enum RuntimeCompatStatus: Equatable, Sendable {
     case ok
     /// Links and works, but predates the version the bindings assume.
     case older
-    /// Below ``RuntimeCompat/minimum`` on a runtime that reports no ABI;
-    /// initialisation is refused.
+    /// Below ``RuntimeCompat/minimum``, whatever ABI it reports (an older
+    /// release can report the same ABI as the minimum); initialisation is
+    /// refused.
     case tooOld
     /// The runtime's ABI is outside ``RuntimeCompat/abiRange``; initialisation
     /// is refused.

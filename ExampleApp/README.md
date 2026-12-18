@@ -30,11 +30,11 @@ before opening it in Xcode.
 ### Native-runtime mode (recommended)
 
 Use this mode to initialize the SDK, collect data, generate HSI, and exercise
-local storage or cloud ingestion. The SDK needs runtime 0.45.0 or newer:
+local storage or cloud ingestion. The SDK needs runtime 0.50.0 or newer:
 
 ```bash
 cd ExampleApp
-synheart install runtime --version 0.45.0
+synheart install runtime --version 0.51.0
 pod install
 ```
 
@@ -123,7 +123,7 @@ example never generates random phone events.
 
 ## Daily scores test
 
-Needs runtime 0.45.0 and no cloud account. The **Daily scores** section at the
+Needs runtime 0.50.0 and no cloud account. The **Daily scores** section at the
 top of **Data** scores a night the person reports, the way a host runs its
 nightly loop: it reads `Synheart.dailySleepBaselines()`, scores the night with
 them and its midpoint, then pushes the night's duration and midpoint with

@@ -16,6 +16,10 @@ public struct HSIAxes: Codable {
     public let focus: HSIAxisValue?
     public let arousal: HSIAxisValue?
     public let capacity: HSIAxisValue?
+    /// `nil` on runtime 0.50.0 and later: frames no longer carry the Sleep
+    /// Score. Read it from the attach or compute result, or from
+    /// ``Synheart/drainDailySnapshots()``. Kept for frames from older
+    /// producers.
     public let sleep: HSIAxisValue?
     /// Multimodal stress reading (motion-gated autonomic primary fused with a
     /// behavioral corroborator). New in engine v0.10.0; nil on the legacy/1.2

@@ -128,9 +128,12 @@ public final class HealthKitRuntimeSink: @unchecked Sendable {
     public static let provider = "apple_health"
 
     /// Default push: `srm_push_wearable_daily` on `bridge`; `-1` without one.
+    /// Builds the pipeline first: a backfill usually runs with no session
+    /// open, and the runtime refuses every value without one.
     public static func defaultPushDaily(bridge: CoreRuntimeBridge?) -> PushDailyCallback {
         { provider, metric, year, month, day, value, vendorSummary in
-            bridge?.srmPushWearableDaily(
+            bridge?.ensurePipeline()
+            return bridge?.srmPushWearableDaily(
                 provider: provider, metric: metric,
                 year: year, month: month, day: day,
                 value: value, vendorSummary: vendorSummary
@@ -146,6 +149,7 @@ public final class HealthKitRuntimeSink: @unchecked Sendable {
     ) -> TriggerRecomputeCallback {
         {
             let today = Synheart.localDate(Date(), timeZone)
+            bridge?.ensurePipeline()
             bridge?.srmRefreshWearableReference(year: today.year, month: today.month, day: today.day)
         }
     }
