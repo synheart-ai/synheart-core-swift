@@ -282,6 +282,19 @@ public struct CloudConfig {
     /// Organization identifier required by native cloud ingest.
     public let orgId: String?
 
+    /// Origin for data calls when the project's data lives in another region,
+    /// e.g. `https://data.example.com`.
+    ///
+    /// Uploads (HSI, lab sessions, lab metadata) and HSI window reads go here.
+    /// Device registration, consent and platform calls stay on the main API
+    /// origin (`SyncConfig.baseUrl` or ``baseUrl``): regional hosts do not
+    /// serve them.
+    ///
+    /// Leave `nil` for a project whose data lives on the main origin; every
+    /// call then goes there, as before. Sent to the runtime as
+    /// `enterprise.cloud_url`.
+    public let dataHostUrl: String?
+
     /// Max upload queue size (default: 100)
     public let maxQueueSize: Int
 
@@ -302,6 +315,7 @@ public struct CloudConfig {
         subjectId: String,
         instanceId: String = UUID().uuidString,
         orgId: String? = nil,
+        dataHostUrl: String? = nil,
         baseUrl: String = ApiEndpoints.defaultCloudBaseUrl,
         subjectType: String = "pseudonymous_user",
         maxQueueSize: Int = 100,
@@ -314,6 +328,7 @@ public struct CloudConfig {
         self.subjectId = subjectId
         self.instanceId = instanceId
         self.orgId = orgId
+        self.dataHostUrl = dataHostUrl
         self.baseUrl = baseUrl
         self.subjectType = subjectType
         self.maxQueueSize = maxQueueSize

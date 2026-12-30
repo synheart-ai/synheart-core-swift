@@ -138,6 +138,43 @@ final class RuntimeConfigBuilderTests: XCTestCase {
         )
     }
 
+    private func regionalConfig(_ dataHostUrl: String?) -> SynheartConfig {
+        SynheartConfig(
+            appId: "com.test.regional",
+            subjectId: "subject",
+            sync: SyncConfig(baseUrl: "https://api.example.test"),
+            cloudConfig: CloudConfig(
+                subjectId: "subject",
+                orgId: "org",
+                dataHostUrl: dataHostUrl
+            )
+        )
+    }
+
+    func testRegionalDataHostTakesDataCallsOnly() {
+        for host in ["https://data.example.test/", " https://data.example.test// "] {
+            let config = regionalConfig(host)
+            let map = RuntimeConfigBuilder.build(config)
+            let endpoints = ServiceEndpointResolver.resolve(config)
+
+            XCTAssertEqual(
+                map["enterprise"] as? [String: String],
+                ["cloud_url": "https://data.example.test"]
+            )
+            // Device auth, consent, sync and platform calls stay on the main origin.
+            XCTAssertEqual(map["api_base_url"] as? String, "https://api.example.test")
+            XCTAssertEqual(endpoints.authBaseURL, "https://api.example.test")
+            XCTAssertEqual(endpoints.consentBaseURL, "https://api.example.test")
+            XCTAssertEqual(endpoints.syncBaseURL, "https://api.example.test")
+        }
+    }
+
+    func testRegionalDataHostIsOmittedWhenUnsetOrBlank() {
+        for host in [nil, "", "  ", "/"] as [String?] {
+            XCTAssertNil(RuntimeConfigBuilder.build(regionalConfig(host))["enterprise"])
+        }
+    }
+
     func testRejectsRetentionOutsideNativeRange() {
         let negative = SynheartConfig(
             appId: "com.test.retention",

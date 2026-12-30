@@ -10,6 +10,9 @@ SYNHEART_AUTH_URL = $(SYNHEART_BASE_URL)
 SYNHEART_AUTH_BASE_URL = $(SYNHEART_AUTH_URL)
 SYNHEART_CONSENT_BASE_URL = $(SYNHEART_BASE_URL)
 SYNHEART_INGEST_BASE_URL = $(SYNHEART_BASE_URL)
+// Optional: set when the project's data lives in another region. Uploads then
+// go there; everything else stays on SYNHEART_BASE_URL.
+// SYNHEART_DATA_URL = https:/$()/data.example.com
 SYNHEART_ORG_ID = org_your_organization_id
 SYNHEART_PACKAGE_NAME = ai.synheart.core.example
 // Informational in the current SDK; useful when comparing platform credentials.

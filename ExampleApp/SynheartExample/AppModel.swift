@@ -693,6 +693,7 @@ final class AppModel: ObservableObject {
         configured: \(isCloudConfigured)
         platform_origin: \(environment.cloudBaseUrl ?? "missing")
         auth_origin: \(environment.authBaseUrl ?? environment.cloudBaseUrl ?? "missing")
+        data_origin: \(environment.dataUrl ?? environment.cloudBaseUrl ?? "missing")
         app_id: \(appId)
         package_name: \(configuredPackageName)
         org_id: \(environment.orgId ?? "missing")
@@ -876,6 +877,7 @@ final class AppModel: ObservableObject {
             subjectId: subjectId,
             instanceId: deviceId,
             orgId: orgId,
+            dataHostUrl: environment.dataUrl,
             baseUrl: baseUrl,
             uploadInterval: 30
         )
@@ -1082,6 +1084,8 @@ struct ExampleEnvironment {
     let cloudBaseUrl: String?
     let authBaseUrl: String?
     let consentBaseUrl: String?
+    /// Regional origin for data calls; `nil` when data lives on the main origin.
+    let dataUrl: String?
     let orgId: String?
     let packageName: String?
     let tenantId: String?
@@ -1092,6 +1096,7 @@ struct ExampleEnvironment {
         cloudBaseUrl: value("SYNHEART_BASE_URL") ?? value("SYNHEART_INGEST_BASE_URL"),
         authBaseUrl: value("SYNHEART_AUTH_URL") ?? value("SYNHEART_AUTH_BASE_URL"),
         consentBaseUrl: value("SYNHEART_CONSENT_BASE_URL"),
+        dataUrl: value("SYNHEART_DATA_URL"),
         orgId: value("SYNHEART_ORG_ID"),
         packageName: value("SYNHEART_PACKAGE_NAME"),
         tenantId: value("SYNHEART_TENANT_ID"),
