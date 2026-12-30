@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 import SynheartCore
 
-struct HSIStateView: View {
+/// The live HSI state, as sections of the Session form.
+struct LiveHSISections: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -14,134 +15,9 @@ struct HSIStateView: View {
     @State private var showHSICode = false
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    hsiSummary
-                }
-
-                if let state = model.latestState {
-                    Section("Live axes") {
-                        AxisRow(name: "Focus", axis: state.hsi.focus)
-                        AxisRow(name: "Arousal", axis: state.hsi.arousal)
-                        AxisRow(name: "Capacity", axis: state.hsi.capacity)
-                        AxisRow(name: "Sleep", axis: state.hsi.sleep)
-                        AxisRow(name: "Stress", axis: state.hsi.stress)
-                        AxisRow(name: "Focus quality", axis: state.hsi.focusQuality)
-                        AxisRow(name: "Interruption pressure", axis: state.hsi.interruptionPressure)
-                        AxisRow(name: "Interaction mode", axis: state.hsi.interactionMode)
-                    }
-
-                    Section {
-                        ReliableDisclosureGroup("HSI technical details", isExpanded: $showTechnicalDetails) {
-                            VStack(spacing: 12) {
-                                detailRow("HSI ID", state.hsiId ?? "Unavailable", monospaced: true)
-                                detailRow("Version", state.hsiVersion ?? "Unknown")
-                                detailRow("Subject", state.subjectId, monospaced: true)
-                                detailRow("Timestamp", "\(state.timestampMs)", monospaced: true)
-
-                                Divider()
-
-                                detailRow("Physiological modality", present(state.modalities.physiological))
-                                detailRow("Kinematic modality", present(state.modalities.kinematic))
-                                detailRow("Digital modality", present(state.modalities.digital))
-                                detailRow("Physiological tier", state.tiers.physiological.map(String.init) ?? "None")
-                                detailRow("Kinematic tier", state.tiers.kinematic.map(String.init) ?? "None")
-                                detailRow("Digital tier", state.tiers.digital.map(String.init) ?? "None")
-                            }
-                            .padding(.top, 10)
-                        }
-                    }
-                }
-
-                Section {
-                    ReliableDisclosureGroup("Delivery counters", isExpanded: $showDeliveryDetails) {
-                        VStack(spacing: 12) {
-                            detailRow("Raw frames", "\(model.rawFrameCount)")
-                            detailRow("Typed states", "\(model.typedStateCount)")
-                            detailRow("With data basis", "\(model.dataBearingStateCount)")
-                            Text("A delivery is not the same as a measured value. An axis with zero confidence is shown as No basis.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .padding(.top, 10)
-                    }
-                }
-
-                if !model.rawHSI.isEmpty {
-                    Section {
-                        VStack(alignment: .leading, spacing: 10) {
-                            if showRawJSON {
-                                HStack(spacing: 8) {
-                                    Text("Raw HSI 1.3 JSON")
-                                    Spacer()
-
-                                    Button(action: copyRawJSON) {
-                                        Image(systemName: copiedRawJSON ? "checkmark" : "doc.on.doc")
-                                            .font(.caption)
-                                            .frame(width: 24, height: 24)
-                                    }
-                                    .buttonStyle(.borderless)
-                                    .accessibilityLabel("Copy displayed HSI JSON")
-
-                                    Button(action: toggleJSONFormatting) {
-                                        Image(systemName: "text.alignleft")
-                                            .font(.caption)
-                                            .foregroundStyle(showFormattedJSON ? .blue : .secondary)
-                                            .frame(width: 24, height: 24)
-                                    }
-                                    .buttonStyle(.borderless)
-                                    .accessibilityLabel(
-                                        showFormattedJSON ? "Show compact JSON" : "Show formatted JSON"
-                                    )
-
-                                    Button(action: toggleRawJSON) {
-                                        Image(systemName: "chevron.down")
-                                            .font(.caption.weight(.semibold))
-                                            .foregroundStyle(.secondary)
-                                            .frame(width: 24, height: 24)
-                                    }
-                                    .buttonStyle(.borderless)
-                                    .accessibilityLabel("Collapse raw HSI JSON")
-                                }
-                            } else {
-                                Button(action: toggleRawJSON) {
-                                    HStack(spacing: 8) {
-                                        Text("Raw HSI 1.3 JSON")
-                                            .foregroundStyle(.primary)
-                                        Spacer()
-                                        Image(systemName: "chevron.right")
-                                            .font(.caption.weight(.semibold))
-                                            .foregroundStyle(.secondary)
-                                            .frame(width: 24, height: 24)
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityValue("Collapsed")
-                            }
-
-                            if showRawJSON {
-                                Divider()
-                                Group {
-                                    if showFormattedJSON {
-                                        Text(highlightedJSON)
-                                    } else {
-                                        Text(model.rawHSI)
-                                            .foregroundStyle(.primary)
-                                    }
-                                }
-                                .font(.caption.monospaced())
-                                .textSelection(.enabled)
-                            }
-                        }
-                    }
-                }
-            }
-            .navigationTitle("Live HSI")
-            .sheet(isPresented: $showHSICode) {
+        Section("Live HSI") {
+            hsiSummary
+                .sheet(isPresented: $showHSICode) {
                 SwiftCodeSheet(
                     snippet: ExampleCodeSnippets.hsi(
                         deliveries: model.typedStateCount,
@@ -150,6 +26,126 @@ struct HSIStateView: View {
                 )
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
+            }
+        }
+
+        if let state = model.latestState {
+            Section("Live axes") {
+                AxisRow(name: "Focus", axis: state.hsi.focus)
+                AxisRow(name: "Arousal", axis: state.hsi.arousal)
+                AxisRow(name: "Capacity", axis: state.hsi.capacity)
+                AxisRow(name: "Sleep", axis: state.hsi.sleep)
+                AxisRow(name: "Stress", axis: state.hsi.stress)
+                AxisRow(name: "Focus quality", axis: state.hsi.focusQuality)
+                AxisRow(name: "Interruption pressure", axis: state.hsi.interruptionPressure)
+                AxisRow(name: "Interaction mode", axis: state.hsi.interactionMode)
+            }
+
+            Section {
+                ReliableDisclosureGroup("HSI technical details", isExpanded: $showTechnicalDetails) {
+                    VStack(spacing: 12) {
+                        detailRow("HSI ID", state.hsiId ?? "Unavailable", monospaced: true)
+                        detailRow("Version", state.hsiVersion ?? "Unknown")
+                        detailRow("Subject", state.subjectId, monospaced: true)
+                        detailRow("Timestamp", "\(state.timestampMs)", monospaced: true)
+
+                        Divider()
+
+                        detailRow("Physiological modality", present(state.modalities.physiological))
+                        detailRow("Kinematic modality", present(state.modalities.kinematic))
+                        detailRow("Digital modality", present(state.modalities.digital))
+                        detailRow("Physiological tier", state.tiers.physiological.map(String.init) ?? "None")
+                        detailRow("Kinematic tier", state.tiers.kinematic.map(String.init) ?? "None")
+                        detailRow("Digital tier", state.tiers.digital.map(String.init) ?? "None")
+                    }
+                    .padding(.top, 10)
+                }
+            }
+        }
+
+        Section {
+            ReliableDisclosureGroup("Delivery counters", isExpanded: $showDeliveryDetails) {
+                VStack(spacing: 12) {
+                    detailRow("Raw frames", "\(model.rawFrameCount)")
+                    detailRow("Typed states", "\(model.typedStateCount)")
+                    detailRow("With data basis", "\(model.dataBearingStateCount)")
+                    Text("A delivery is not the same as a measured value. An axis with zero confidence is shown as No basis.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.top, 10)
+            }
+        }
+
+        if !model.rawHSI.isEmpty {
+            Section {
+                VStack(alignment: .leading, spacing: 10) {
+                    if showRawJSON {
+                        HStack(spacing: 8) {
+                            Text("Raw HSI 1.3 JSON")
+                            Spacer()
+
+                            Button(action: copyRawJSON) {
+                                Image(systemName: copiedRawJSON ? "checkmark" : "doc.on.doc")
+                                    .font(.caption)
+                                    .frame(width: 24, height: 24)
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel("Copy displayed HSI JSON")
+
+                            Button(action: toggleJSONFormatting) {
+                                Image(systemName: "text.alignleft")
+                                    .font(.caption)
+                                    .foregroundStyle(showFormattedJSON ? .blue : .secondary)
+                                    .frame(width: 24, height: 24)
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(
+                                showFormattedJSON ? "Show compact JSON" : "Show formatted JSON"
+                            )
+
+                            Button(action: toggleRawJSON) {
+                                Image(systemName: "chevron.down")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 24, height: 24)
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel("Collapse raw HSI JSON")
+                        }
+                    } else {
+                        Button(action: toggleRawJSON) {
+                            HStack(spacing: 8) {
+                                Text("Raw HSI 1.3 JSON")
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 24, height: 24)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityValue("Collapsed")
+                    }
+
+                    if showRawJSON {
+                        Divider()
+                        Group {
+                            if showFormattedJSON {
+                                Text(highlightedJSON)
+                            } else {
+                                Text(model.rawHSI)
+                                    .foregroundStyle(.primary)
+                            }
+                        }
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                    }
+                }
             }
         }
     }
@@ -211,7 +207,7 @@ struct HSIStateView: View {
         if model.isRunning {
             return "Keep tapping and scrolling. The first delivery arrives around 60 seconds; behavior-derived axes normally appear in the following window."
         }
-        return "Start a session from the Session tab to begin receiving HSI updates."
+        return "Start a session to begin receiving HSI updates."
     }
 
     private var summaryIcon: String {

@@ -102,7 +102,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Sync space and sharing between devices; see `SpaceView`.
+    /// Sync space and sharing between devices; see `SyncView`.
     let space = SpaceModel()
     @Published var appId: String
     @Published var subjectId: String

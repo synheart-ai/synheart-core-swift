@@ -17,9 +17,9 @@ final class SessionStopUITests: XCTestCase {
         XCTAssertTrue(behaviorCount.waitForExistence(timeout: 30))
 
         // Tab changes are real behavior interactions collected by the example.
-        app.tabBars.buttons["HSI"].tap()
+        app.tabBars.buttons["Consent"].tap()
         sessionTab.tap()
-        app.tabBars.buttons["Data"].tap()
+        app.tabBars.buttons["Runtime"].tap()
         sessionTab.tap()
 
         let counterAdvanced = expectation(

@@ -168,8 +168,8 @@ private struct SpaceExampleError: LocalizedError {
     var errorDescription: String? { message }
 }
 
-/// Create or join a sync space, then share HSI between its devices.
-struct SpaceView: View {
+/// Step 4: create or join a sync space, then share HSI between its devices.
+struct SyncView: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject var space: SpaceModel
     @State private var code = ""
@@ -178,23 +178,25 @@ struct SpaceView: View {
     private var idle: Bool { space.busy == nil && model.isInitialized }
 
     var body: some View {
-        List {
-            spaceSection
-            sharingSection
-            timelineSection
-            Section("Today's insights") {
-                let facts = space.insights?.facts ?? []
-                if facts.isEmpty { Text("None yet. Most kinds need several days of history.").foregroundStyle(.secondary) }
-                ForEach(facts, id: \.id) { fact in
-                    LabeledContent(
-                        fact.member,
-                        value: [fact.kind, fact.direction, fact.scope].compactMap { $0 }.joined(separator: " · ")
-                    )
+        NavigationStack {
+            List {
+                spaceSection
+                sharingSection
+                timelineSection
+                Section("Today's insights") {
+                    let facts = space.insights?.facts ?? []
+                    if facts.isEmpty { Text("None yet. Most kinds need several days of history.").foregroundStyle(.secondary) }
+                    ForEach(facts, id: \.id) { fact in
+                        LabeledContent(
+                            fact.member,
+                            value: [fact.kind, fact.direction, fact.scope].compactMap { $0 }.joined(separator: " · ")
+                        )
+                    }
                 }
             }
+            .navigationTitle("Sync")
+            .task { if model.isInitialized { await space.refreshLocal() } }
         }
-        .navigationTitle("Space")
-        .task { if model.isInitialized { await space.refreshLocal() } }
     }
 
     private var spaceSection: some View {

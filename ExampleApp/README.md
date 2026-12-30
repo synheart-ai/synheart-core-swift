@@ -95,7 +95,7 @@ The example's local pod embeds that XCFramework and installs
 `OrtGetApiBase` cannot be stripped from the app. Without this link step, older
 host packaging allowed initialization but crashed when a session first created
 the ONNX pipeline. The SDK now blocks that call and reports the missing host
-dependency in **Diagnostics**.
+dependency in **Runtime**.
 
 An edge runtime does not use ONNX and is detected automatically, so it does not
 require `onnxruntime-c` at session start even though the example installation
@@ -106,9 +106,9 @@ keeps the dependency available.
 This is the quickest honest test and needs no cloud account:
 
 1. On **Setup**, initialize the SDK. The mode should say **Local only**.
-2. On **Session**, enable **Behavior** under Requested choice.
-3. Confirm **Behavior — Allowed** appears under Runtime enforced.
-4. Start a session and interact with the app: tap, scroll, and switch tabs.
+2. On **Consent**, turn on **Behavior** under Collection.
+3. Confirm **Behavior** reads **Allowed** under Effective state.
+4. On **Session**, start a session and interact with the app: tap, scroll, and switch tabs.
 5. Confirm **Behavior events** increases.
 6. Leave the session running for about 60 seconds, then inspect **Live HSI**.
 
@@ -123,15 +123,15 @@ example never generates random phone events.
 
 ## Daily scores test
 
-Needs runtime 0.50.0 and no cloud account. The **Daily scores** section at the
-top of **Data** scores a night the person reports, the way a host runs its
+Needs runtime 0.50.0 and no cloud account. The **Daily scores** section on
+**Runtime** scores a night the person reports, the way a host runs its
 nightly loop: it reads `Synheart.dailySleepBaselines()`, scores the night with
 them and its midpoint, then pushes the night's duration and midpoint with
 `srmPushWearableDaily` and refreshes the reference.
 
 1. Initialize the SDK, enable **Biosignals**, and start a session. The runtime
    refuses daily values while no session runs.
-2. On **Data**, set bed and wake times and tap **Log last night**. The first
+2. On **Runtime**, set bed and wake times and tap **Log last night**. The first
    night scores in `cold_start` mode with `sleep_score/3.0.0`, and **Night
    values stored** reads `2/2`.
 3. The baselines read `—` until a night from an earlier day is stored: the
@@ -172,7 +172,7 @@ development app ID for Debug testing.
 Then:
 
 1. Add the **App Attest** capability under Signing & Capabilities.
-2. Open **Data** and follow the **Guided cloud ingestion test** card. Its single
+2. Open **Session** and follow the **Cloud ingest** card. Its single
    action advances through SDK initialization, the cloud-upload choice that
    triggers device registration, effective cloud authorization, Behavior
    consent, real session collection, finalization, and queue flush.
