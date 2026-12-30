@@ -186,8 +186,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/synheart-ai/synheart-auth-swift",
       "state" : {
-        "revision" : "bbd4173ade9b51e7205a7d8466a530749a4aa8a4",
-        "version" : "0.1.1"
+        "revision" : "f1d5233a3c4835c3325ca8cc3228860848f360ae",
+        "version" : "0.1.5"
       }
     },
     {

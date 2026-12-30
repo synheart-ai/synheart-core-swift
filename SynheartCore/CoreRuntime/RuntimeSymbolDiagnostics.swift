@@ -255,6 +255,14 @@ enum RuntimeSymbolManifest {
         // The daily scores' baselines (C ABI 4.2).
         "synheart_core_daily_baseline_refs_json",
         "synheart_core_daily_sleep_baselines_json",
+        // Space sharing and the space timeline (C ABI 4.3, runtime 0.47.0).
+        "synheart_core_sdk_set_key_agreement_callback",
+        "synheart_core_space_timeline",
+        "synheart_core_space_set_sharing",
+        "synheart_core_space_sync_now",
+        // Space insights and the timeline backfill (runtime 0.49.0).
+        "synheart_core_space_insights",
+        "synheart_core_space_timeline_backfill",
     ]
 
     static var all: Set<String> {

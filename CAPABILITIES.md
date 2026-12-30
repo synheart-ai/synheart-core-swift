@@ -29,6 +29,15 @@ before enabling a capability that may not exist in an older bundled runtime.
   it every 2–3 seconds while the code is on screen. `getSyncStatus()` reports
   the pending count, last success, space-key readiness and account ownership;
   count the devices with `syncListDevices()`.
+- HSI sharing across the sync space (runtime 0.47.0): `setSpaceSharing(_:)`,
+  `spaceSyncNow()` and a typed per-device `spaceTimeline(from:to:...)` for
+  charts. The SDK registers the Secure Enclave key agreement from
+  synheart-auth-swift right after the crypto callbacks;
+  `spaceSharingSupported` reports whether this build can share.
+- Space insights (runtime 0.49.0): `spaceInsights(span:...)` returns ranked,
+  unworded facts about a day, week, month or right now, and
+  `spaceTimelineBackfill(docs:replace:)` folds the host's own HSI history into
+  the timeline so comparisons work from the first day.
 - `BaselineEnvelope` provides typed reference, HSI-axis, session-SRM, and
   longitudinal-wear snapshots while preserving unknown payload fields.
 - Sleep, recovery, and readiness scores can be computed through the runtime;

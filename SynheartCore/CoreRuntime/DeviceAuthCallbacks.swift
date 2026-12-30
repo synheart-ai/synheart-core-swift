@@ -2,7 +2,8 @@
 //
 // Host-provided callback tables the native runtime drives for device auth:
 //   1. Crypto callbacks  — backed by synheart-auth-swift's Secure Enclave
-//      P-256 / App Attest implementation (`synheart_native_*` symbols).
+//      P-256 / App Attest implementation (`synheart_native_*` symbols),
+//      plus the P-256 key agreement space sharing uses.
 //   2. Secure-storage callbacks — Keychain-backed key/value used to persist
 //      consent tokens and device records across launches.
 //
@@ -41,6 +42,22 @@ enum DeviceAuthCallbacks {
             key_exists: { deviceId in synheart_native_key_exists(deviceId) },
             delete_key: { deviceId in synheart_native_delete_key(deviceId) }
         )
+    }
+
+    // MARK: - Key agreement (space sharing)
+
+    /// Mirrors the runtime's `SynheartSdkAgreeFn`: agree between the key under
+    /// `alias` and `peer` (an uncompressed P-256 point, 65 bytes), write the
+    /// 32-byte shared secret to `out`, return 0. Anything else is a failure.
+    typealias KeyAgreementFn = @convention(c) (
+        UnsafePointer<CChar>?, UnsafePointer<UInt8>?, Int, UnsafeMutablePointer<UInt8>?
+    ) -> Int32
+
+    /// P-256 ECDH in the Secure Enclave, from synheart-auth-swift 0.1.5
+    /// (`synheart_native_key_agreement`). A non-capturing thunk for the same
+    /// reason as ``cryptoCallbacks()``.
+    static let keyAgreement: KeyAgreementFn = { alias, peer, peerLen, out in
+        synheart_native_key_agreement(alias, peer, peerLen, out)
     }
 
     // MARK: - Secure storage (Keychain generic-password key/value)

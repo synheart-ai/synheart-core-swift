@@ -48,6 +48,25 @@ public struct TypingSessionData: Equatable, Sendable {
     public var holdTimeMean: Double?
     public var latencyVariability: Double?
 
+    /// Seconds of active typing in the window: the sum of the gaps between
+    /// consecutive keys, each capped at 2 s, so a pause counts as 2 s of typing
+    /// rather than as its whole length. With ``keysPerActiveMin`` it feeds the
+    /// personal baseline's `keyboard.press_per_active_min`.
+    public var activeTypingSec: Double?
+
+    /// Keys per minute of active typing: keys × 60 / ``activeTypingSec``. Leave
+    /// it nil when ``activeTypingSec`` is zero.
+    public var keysPerActiveMin: Double?
+
+    /// Median gap between consecutive keys, over gaps under 2 s, in ms. Send it
+    /// only from 5 such gaps up. Feeds `keyboard.iki_median_ms`.
+    public var ikiMedianMs: Double?
+
+    /// Median key hold time (key down to key up) over holds of 10 ms to 2 s, in
+    /// ms, from 5 holds up. Only for a host that sees key-up; feeds
+    /// `keyboard.hold_median_ms`.
+    public var holdMedianMs: Double?
+
     public init(
         durationSec: Double? = nil,
         typingSpeedCpm: Double? = nil,
@@ -73,7 +92,11 @@ public struct TypingSessionData: Equatable, Sendable {
         shortcutRate: Double? = nil,
         typingEfficiency: Double? = nil,
         holdTimeMean: Double? = nil,
-        latencyVariability: Double? = nil
+        latencyVariability: Double? = nil,
+        activeTypingSec: Double? = nil,
+        keysPerActiveMin: Double? = nil,
+        ikiMedianMs: Double? = nil,
+        holdMedianMs: Double? = nil
     ) {
         self.durationSec = durationSec
         self.typingSpeedCpm = typingSpeedCpm
@@ -100,6 +123,10 @@ public struct TypingSessionData: Equatable, Sendable {
         self.typingEfficiency = typingEfficiency
         self.holdTimeMean = holdTimeMean
         self.latencyVariability = latencyVariability
+        self.activeTypingSec = activeTypingSec
+        self.keysPerActiveMin = keysPerActiveMin
+        self.ikiMedianMs = ikiMedianMs
+        self.holdMedianMs = holdMedianMs
     }
 
     /// Wire form: snake_case keys, absent fields omitted.
@@ -130,6 +157,10 @@ public struct TypingSessionData: Equatable, Sendable {
         if let v = typingEfficiency { out["typing_efficiency"] = v }
         if let v = holdTimeMean { out["hold_time_mean"] = v }
         if let v = latencyVariability { out["latency_variability"] = v }
+        if let v = activeTypingSec { out["active_typing_sec"] = v }
+        if let v = keysPerActiveMin { out["keys_per_active_min"] = v }
+        if let v = ikiMedianMs { out["iki_median_ms"] = v }
+        if let v = holdMedianMs { out["hold_median_ms"] = v }
         return out
     }
 }

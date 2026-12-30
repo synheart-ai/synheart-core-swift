@@ -16,6 +16,7 @@
 		A00000000000000000000006 /* HSIStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000006 /* HSIStateView.swift */; };
 		A00000000000000000000007 /* RuntimeDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000007 /* RuntimeDataView.swift */; };
 		A00000000000000000000008 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000008 /* DiagnosticsView.swift */; };
+		A0000000000000000000000D /* SpaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000000D /* SpaceView.swift */; };
 		A00000000000000000000009 /* UIComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000009 /* UIComponents.swift */; };
 		A0000000000000000000000B /* ParityLab.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000000C /* ParityLab.swift */; };
 		A0000000000000000000000A /* SynheartCore in Frameworks */ = {isa = PBXBuildFile; productRef = L00000000000000000000001 /* SynheartCore */; };
@@ -42,6 +43,7 @@
 		B00000000000000000000006 /* HSIStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HSIStateView.swift; sourceTree = "<group>"; };
 		B00000000000000000000007 /* RuntimeDataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeDataView.swift; sourceTree = "<group>"; };
 		B00000000000000000000008 /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
+		B0000000000000000000000D /* SpaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceView.swift; sourceTree = "<group>"; };
 		B00000000000000000000009 /* UIComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIComponents.swift; sourceTree = "<group>"; };
 		B0000000000000000000000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B0000000000000000000000B /* SynheartExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SynheartExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -116,6 +118,7 @@
 				B00000000000000000000006 /* HSIStateView.swift */,
 				B00000000000000000000007 /* RuntimeDataView.swift */,
 				B00000000000000000000008 /* DiagnosticsView.swift */,
+				B0000000000000000000000D /* SpaceView.swift */,
 				B00000000000000000000009 /* UIComponents.swift */,
 				B0000000000000000000000C /* ParityLab.swift */,
 				B0000000000000000000000A /* Info.plist */,
@@ -304,6 +307,7 @@
 				A00000000000000000000006 /* HSIStateView.swift in Sources */,
 				A00000000000000000000007 /* RuntimeDataView.swift in Sources */,
 				A00000000000000000000008 /* DiagnosticsView.swift in Sources */,
+				A0000000000000000000000D /* SpaceView.swift in Sources */,
 				A00000000000000000000009 /* UIComponents.swift in Sources */,
 				A0000000000000000000000B /* ParityLab.swift in Sources */,
 			);

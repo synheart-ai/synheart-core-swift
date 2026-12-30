@@ -408,6 +408,11 @@ personalization, Syni, and independent instances—is documented in
 | `deactivate(_:)` | Disable a feature |
 | `syncNow()` | Execute a sync cycle (push + pull) |
 | `syncPairingStatus(token:)` | Whether a pairing code this device minted was redeemed; poll every 2–3 s while it is shown |
+| `setSpaceSharing(_:)` | Turn HSI sharing with the other devices in the sync space on or off (`async throws -> Bool?`). Not remembered: call it at every launch once sync is set up. Throws `NativeOperationFailure` with the first unmet condition (`CONFIGURATION_MISSING`, `DEVICE_REGISTRATION_REQUIRED`, …) |
+| `spaceSyncNow()` | Run the sharing exchange now instead of at its next minute (foreground, sync push); `false` when the runtime predates sharing |
+| `spaceTimeline(from:to:origins:members:maxPoints:)` | Typed `SpaceTimeline`: one series per device in the space, bucketed by minute, half hour or day. Local database only, cheap on every redraw; a bucket with no windows is absent, not zero |
+| `spaceInsights(span:utcOffsetMin:lastDay:experiments:weights:maxFacts:)` | Typed `SpaceInsights`: ranked facts (`SpaceInsightFact`) about a day, week, month or right now across the space's devices; `data` keeps the runtime's answer untouched. Runs off the caller's thread; throws `SpaceQueryError` for a query the runtime would refuse |
+| `spaceTimelineBackfill(docs:replace:)` | Fold HSI documents the host kept (at most 1000 per call) into this device's timeline; returns `SpaceTimelineBackfillResult` (`folded`, `skipped`) |
 | `enrolResearchStudy(accessCode:studyCode:)` | Asynchronously enrol using the device-signed credential |
 | `validateResearchStudyCodes(accessCode:studyCode:)` | Asynchronously validate study codes without redeeming them |
 | `withdrawResearchStudy()` | Asynchronously withdraw the current study enrolment |
@@ -426,6 +431,9 @@ personalization, Syni, and independent instances—is documented in
 | `onStateUpdate` | `AnyPublisher<HSIState, Never>` | Typed HSI state updates |
 | `currentState` | `String?` | Latest HSI JSON frame |
 | `currentHSIState` | `HSIState?` | Latest typed HSI state |
+| `currentHSIPayload` | `[String: Any]?` | Latest HSI payload exactly as the runtime emitted it, decoded once per window and cached |
+| `spaceSharingSupported` | `Bool` | The runtime has the space calls (0.47.0+) and the Secure Enclave key agreement is registered |
+| `spaceInsightsSupported` | `Bool` | The runtime has `spaceInsights` and `spaceTimelineBackfill` (0.49.0+) |
 | `isHsiDeliveryBuffered` | `Bool` | HSI is polled from the runtime's ring (runtime ≥ 0.31.1) instead of pushed through a callback |
 | `runtimeCompatibility` | `RuntimeCompatResult?` | Runtime gate result: the linked runtime's ABI against `requiredAbi` (4.2, within `RuntimeCompat.abiRange` 4.x) and its version against `writtenAgainst` (0.51.0) and `minimum` (0.50.0); `initialize` throws `SynheartRuntimeError` (kind `.incompatible`, with `installCommand`) when it is not acceptable |
 | `lastNativeError` | `SynheartNativeError?` | Structured error from the most recent runtime call (`code`, `message`, `retryable`, `ownerKind`, `recoveryKind`, `recoveryCall`, `reason`, `argument`, `hint`, `op`, `errorId`, `report`), or `nil` when it succeeded |

@@ -16,6 +16,76 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `enterprise.cloud_url`, with trailing slashes trimmed. Leave it `nil` for a
   single-region project: the runtime config is then unchanged.
 
+### Added — HSI sharing across a sync space (core-runtime 0.47.0)
+- **`Synheart.spaceTimeline(from:to:origins:members:maxPoints:)`** returns a
+  typed `SpaceTimeline`: one `SpaceTimelineSeries` per device in the sync
+  space, bucketed by minute, half hour or day (the finest that fits
+  `maxPoints`). It reads only the local database, so it is cheap on every
+  chart redraw. A bucket with no windows is absent, not zero. Points are read
+  by the names in the answer's `point` list, so a reordered or longer point
+  keeps working.
+- **`Synheart.setSpaceSharing(_:)`** turns sharing with the other devices on
+  or off. The runtime doesn't remember it: call it at every launch once sync
+  is set up. It throws `NativeOperationFailure` with the first unmet condition
+  (`CONFIGURATION_MISSING`, `DEVICE_REGISTRATION_REQUIRED`, …). Runs off the
+  caller's thread.
+- **`Synheart.spaceSyncNow()`** runs the exchange now instead of at its next
+  minute, for foreground and sync pushes.
+- **`Synheart.spaceSharingSupported`** says whether this build can share:
+  runtime 0.47.0 or later, and the key-agreement function registered.
+- The SDK registers synheart-auth-swift's Secure Enclave
+  `synheart_native_key_agreement` with
+  `synheart_core_sdk_set_key_agreement_callback` right after the crypto
+  callbacks, every time they are set
+  (`CoreRuntimeBridge.setSdkCryptoCallbacks()`). On an older runtime only
+  sharing is unavailable. `CoreRuntimeBridge.isKeyAgreementAttached` reports
+  the outcome.
+
+### Added — insights across a person's devices (core-runtime 0.49.0)
+- **`Synheart.spaceInsights(span:utcOffsetMin:lastDay:experiments:weights:maxFacts:)`**
+  returns a typed `SpaceInsights`: ranked facts about a day, week, month or
+  right now, across the devices of the sync space, read from the local
+  timeline. Each `SpaceInsightFact` carries the runtime's `kind`, `member`,
+  `scope`, `band`, `z`, `direction`, `maturity`, `meaning`, `confidence`,
+  `salience`, `evidence` and `detail`; the runtime ships no words, so the host
+  words each fact itself. `shouldHedge` is true for a `beta` fact or a usual
+  on fewer than seven days. `SpaceInsights.data` keeps the answer exactly as
+  the runtime returned it, for a consumer that takes it untouched. Runs off
+  the caller's thread.
+- **`SpaceInsightsQuery`** builds the runtime query and throws
+  `SpaceQueryError` for anything the runtime would refuse: an unknown span, a
+  `now` query with a last day or experiments, an offset outside ±840, more
+  than 16 experiments, a weight outside 0–2 (or NaN), `maxFacts` outside
+  1–50.
+- **`Synheart.spaceTimelineBackfill(docs:replace:)`** folds HSI documents the
+  host kept into this device's timeline, so comparisons work from the first
+  day. At most 1000 documents per call (`SpaceQueryError.tooManyDocs`);
+  returns `SpaceTimelineBackfillResult` (`folded`, `skipped`). Runs off the
+  caller's thread.
+- **`Synheart.spaceInsightsSupported`** says whether the loaded runtime has
+  both calls.
+
+### Added
+- **`Synheart.currentHSIPayload`**: the latest HSI payload exactly as the
+  runtime emitted it, decoded once per window and cached, or `nil` before the
+  first window. Pass it where the whole payload must go on untouched, such as
+  an on-device agent's `hsi.current`.
+- **`TypingSessionData`** gains `activeTypingSec`, `keysPerActiveMin`,
+  `ikiMedianMs` and `holdMedianMs`, sent as `active_typing_sec`,
+  `keys_per_active_min`, `iki_median_ms` and `hold_median_ms`. core-runtime
+  already reads these from a typing event; without them a mobile host's
+  `keyboard.press_per_active_min`, `keyboard.iki_median_ms` and
+  `keyboard.hold_median_ms` baselines never receive a window and stay empty.
+  Compute them as the engine does from raw keys: active time is the sum of
+  inter-key gaps each capped at 2 s; keys per active minute is
+  keys × 60 / active seconds; the IKI median is over gaps under 2 s, from 5
+  such gaps up; the hold median is over holds of 10 ms to 2 s, from 5 up.
+  All optional; unset fields are left out, as before.
+
+### Changed
+- **Requires `synheart-auth-swift` 0.1.5** (was 0.1.0), which exports the
+  Secure Enclave key agreement space sharing uses.
+
 ## [0.8.0] - 2026-12-18
 
 Requires runtime 0.50.0 or newer (C ABI 4.x); written against 0.51.0. Install

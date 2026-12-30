@@ -26,6 +26,15 @@ struct RuntimeDataView: View {
                     Text("Report last night to score it. Baselines show value @ confidence; — is withheld. Start a session first so the night's values are stored.")
                 }
 
+                Section {
+                    NavigationLink("Sync space and sharing") {
+                        SpaceView(space: model.space)
+                    }
+                    .disabled(!model.isInitialized)
+                } footer: {
+                    Text("Create or join a space and share HSI between your devices.")
+                }
+
                 Section("On-device storage") {
                     LabeledContent("Total", value: ByteCountFormatter.string(fromByteCount: model.storageUsage?.totalBytes ?? 0, countStyle: .file))
                     LabeledContent("Pending sync", value: "\(model.storageUsage?.pendingSync ?? 0)")

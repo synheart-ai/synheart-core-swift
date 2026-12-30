@@ -102,6 +102,8 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Sync space and sharing between devices; see `SpaceView`.
+    let space = SpaceModel()
     @Published var appId: String
     @Published var subjectId: String
     @Published var allowUnsignedCapabilities: Bool
@@ -334,6 +336,7 @@ final class AppModel: ObservableObject {
             try await Synheart.initialize(config: config)
             self.installSubscriptions()
             self.refreshPublicState()
+            await self.space.restore()
             self.appendEvent("SDK initialized in \(self.modeDescription.lowercased()) mode")
         }
     }
@@ -769,6 +772,7 @@ final class AppModel: ObservableObject {
             self.statusTimer?.cancel()
             self.statusTimer = nil
             self.isInitialized = false
+            self.space.reset()
             self.isRunning = false
             self.currentSession = nil
             self.effectiveConsent = nil

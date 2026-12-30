@@ -1820,10 +1820,80 @@ public final class CoreRuntimeBridge {
 
     /// Hand the runtime the Secure Enclave-backed crypto callbacks. Returns the
     /// runtime status (0 ok), or -2 if the symbol is absent in this build.
+    ///
+    /// On success it registers the key-agreement callback straight after (see
+    /// ``setKeyAgreementCallback()``): the runtime wants it after the crypto
+    /// callbacks, every time those are set. Its outcome never changes this
+    /// call's result; ``isKeyAgreementAttached`` reports it.
     public func setSdkCryptoCallbacks() -> Int32 {
-        guard let fn = Self._setCryptoCb else { return -2 }
+        guard let fn = Self._setCryptoCb else {
+            setKeyAgreementAttached(false)
+            return -2
+        }
         var cb = DeviceAuthCallbacks.cryptoCallbacks()
-        return withUnsafePointer(to: &cb) { fn(handle, UnsafeRawPointer($0)) }
+        let rc = withUnsafePointer(to: &cb) { fn(handle, UnsafeRawPointer($0)) }
+        if rc == 0 {
+            let agreeRc = setKeyAgreementCallback()
+            if agreeRc != 0 && agreeRc != -2 {
+                SynheartLogger.log(
+                    "[CoreRuntimeBridge] synheart_core_sdk_set_key_agreement_callback failed: "
+                    + "\(agreeRc) — space sharing is unavailable")
+            }
+        } else {
+            setKeyAgreementAttached(false)
+        }
+        return rc
+    }
+
+    // MARK: - Key agreement (space sharing, C ABI 4.3)
+
+    private typealias SetKeyAgreementCallbackFn = @convention(c) (
+        OpaquePointer?, DeviceAuthCallbacks.KeyAgreementFn?
+    ) -> Int32
+
+    /// `synheart_core_sdk_set_key_agreement_callback` (core-runtime 0.47.0).
+    /// Optional: nil on an older runtime, which has no space sharing.
+    private static let _setKeyAgreementCb: SetKeyAgreementCallbackFn? =
+        sym("synheart_core_sdk_set_key_agreement_callback")
+
+    private let keyAgreementLock = NSLock()
+    private var _keyAgreementAttached = false
+
+    private func setKeyAgreementAttached(_ attached: Bool) {
+        keyAgreementLock.lock()
+        _keyAgreementAttached = attached
+        keyAgreementLock.unlock()
+    }
+
+    /// Whether the runtime exports `synheart_core_sdk_set_key_agreement_callback`.
+    public var isKeyAgreementAvailable: Bool { Self._setKeyAgreementCb != nil }
+
+    /// Whether the host's key-agreement function is registered with the
+    /// runtime, which space sharing needs. Set by the last
+    /// ``setSdkCryptoCallbacks()`` or ``setKeyAgreementCallback()``.
+    public var isKeyAgreementAttached: Bool {
+        keyAgreementLock.lock()
+        defer { keyAgreementLock.unlock() }
+        return _keyAgreementAttached
+    }
+
+    /// Register the Secure Enclave P-256 key agreement from synheart-auth-swift
+    /// (`synheart_native_key_agreement`) for space sharing. Must follow
+    /// ``setSdkCryptoCallbacks()``, and be repeated each time those are set;
+    /// that call already does it.
+    ///
+    /// Returns `0` on success, `-2` when the runtime predates the call, else
+    /// the runtime's code (``lastError`` has the reason).
+    @discardableResult
+    public func setKeyAgreementCallback() -> Int32 {
+        guard let fn = Self._setKeyAgreementCb else {
+            setKeyAgreementAttached(false)
+            return -2
+        }
+        let rc = fn(handle, DeviceAuthCallbacks.keyAgreement)
+        _ = ok(rc)
+        setKeyAgreementAttached(rc == 0)
+        return rc
     }
 
     /// Hand the runtime the Keychain-backed secure-storage callbacks so consent
