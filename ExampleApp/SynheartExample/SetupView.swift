@@ -5,10 +5,9 @@ struct SetupView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    let continueToSession: () -> Void
+    let continueToConsent: () -> Void
 
     @State private var showTechnicalDetails = false
-    @State private var showIdentity = false
     @State private var showInitializationCode = false
     @State private var showTestingCode = false
     @State private var isContinuing = false
@@ -30,8 +29,37 @@ struct SetupView: View {
                     readinessCard
                 }
 
+                Section {
+                    identityField("Subject ID", text: $model.subjectId)
+                    identityField("App ID", text: $model.appId)
+                    detailRow("Device ID", model.deviceId, monospaced: true)
+                    Button("Save identity") {
+                        ExampleHaptics.selection()
+                        model.persistIdentity()
+                    }
+                    .disabled(model.isInitialized)
+                } header: {
+                    Text("Identity")
+                } footer: {
+                    Text("The subject ID must stay the same across restarts, or baselines start over. Locked while the SDK is initialized.")
+                }
+
+                Section {
+                    ForEach(credentials, id: \.name) { credential in
+                        compactStatusRow(
+                            title: credential.name,
+                            detail: credential.isSet ? "Set" : "Missing",
+                            complete: credential.isSet
+                        )
+                    }
+                } header: {
+                    Text("Credentials")
+                } footer: {
+                    Text("Read from Synheart.local.xcconfig at build time. Without a base URL and an organization the example stays local only.")
+                }
+
                 if model.isDeviceAuthConfigured {
-                    Section("Cloud identity") {
+                    Section("Device attestation") {
                         compactStatusRow(
                             title: "Device",
                             detail: deviceIsRegistered ? "Registered" : "Not registered",
@@ -54,8 +82,8 @@ struct SetupView: View {
                     }
                 }
 
-                Section {
-                    ReliableDisclosureGroup("Technical details", isExpanded: $showTechnicalDetails) {
+                Section("Config being used") {
+                    ReliableDisclosureGroup("Show values", isExpanded: $showTechnicalDetails) {
                         technicalDetails
                     }
                 }
@@ -72,36 +100,8 @@ struct SetupView: View {
                         }
                     }
                 }
-
-                Section {
-                    ReliableDisclosureGroup("Developer identity", isExpanded: $showIdentity) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            TextField("App ID", text: $model.appId)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                            TextField("Subject ID", text: $model.subjectId)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-
-                            Button("Save identity") {
-                                ExampleHaptics.selection()
-                                model.persistIdentity()
-                            }
-                            .buttonStyle(.borderless)
-
-                            Text("Saved locally and locked while the SDK is initialized.")
-                                .font(.caption)
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(.top, 8)
-                        .disabled(model.isInitialized)
-                    }
-                } footer: {
-                    Text("Advanced setup")
-                        .foregroundStyle(.tertiary)
-                }
             }
-            .navigationTitle("Synheart Core")
+            .navigationTitle("Setup")
             .onChange(of: isReadyToTest) { ready in
                 if ready { ExampleHaptics.success() }
             }
@@ -126,6 +126,26 @@ struct SetupView: View {
                 .presentationDragIndicator(.visible)
             }
         }
+    }
+
+    private func identityField(_ title: String, text: Binding<String>) -> some View {
+        LabeledContent(title) {
+            TextField(title, text: text)
+                .multilineTextAlignment(.trailing)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+        }
+        .disabled(model.isInitialized)
+    }
+
+    private var credentials: [(name: String, isSet: Bool)] {
+        let environment = model.environment
+        return [
+            ("App ID", environment.appId != nil),
+            ("Base URL", environment.cloudBaseUrl != nil),
+            ("Organization ID", environment.orgId != nil),
+            ("Package name", environment.packageName != nil),
+        ]
     }
 
     private var readinessCard: some View {
@@ -191,7 +211,7 @@ struct SetupView: View {
     private var primaryAction: some View {
         if !model.symbolDiagnostics.isCompatible {
             Label(
-                "Open Diagnostics to review the missing runtime components.",
+                "Open Runtime to review the missing runtime components.",
                 systemImage: "exclamationmark.triangle.fill"
             )
             .font(.footnote)
@@ -222,7 +242,7 @@ struct SetupView: View {
             .disabled(model.isBusy)
         } else {
             Button(action: continueWithFeedback) {
-                primaryButtonLabel("Continue to Session", systemImage: "arrow.right.circle.fill")
+                primaryButtonLabel("Continue to Consent", systemImage: "arrow.right.circle.fill")
             }
             .buttonStyle(.borderedProminent)
             .scaleEffect(isContinuing && !reduceMotion ? 0.985 : 1)
@@ -264,7 +284,7 @@ struct SetupView: View {
                 monospaced: true
             )
 
-            Text("Full ABI, dependency, and symbol reports are available in Diagnostics.")
+            Text("Full ABI, dependency, and symbol reports are on the Runtime tab.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -340,7 +360,7 @@ struct SetupView: View {
             return "The SDK and device identity are ready. Continue to grant consent and start a session."
         }
         if !model.symbolDiagnostics.isCompatible {
-            return "The native runtime is incomplete. Diagnostics shows exactly what is missing."
+            return "The native runtime is incomplete. The Runtime tab shows exactly what is missing."
         }
         if !model.isInitialized {
             return "One tap prepares the runtime and restores any saved device identity."
@@ -425,14 +445,14 @@ struct SetupView: View {
     private func continueWithFeedback() {
         ExampleHaptics.selection()
         guard !reduceMotion else {
-            continueToSession()
+            continueToConsent()
             return
         }
         withAnimation(ExampleMotion.quick) {
             isContinuing = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
-            continueToSession()
+            continueToConsent()
             isContinuing = false
         }
     }

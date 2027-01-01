@@ -93,6 +93,30 @@ final class BehaviorEventInputTests: XCTestCase {
         XCTAssertNotNil(all["number_of_backspace"])
     }
 
+    func testPersonalBaselineTypingInputsUseEngineKeys() {
+        // core-runtime reads these four by name for `keyboard.press_per_active_min`,
+        // `keyboard.iki_median_ms` and `keyboard.hold_median_ms`; a rename leaves
+        // those baselines empty with no error.
+        let json = TypingSessionData(
+            activeTypingSec: 6.4,
+            keysPerActiveMin: 215.6,
+            ikiMedianMs: 182,
+            holdMedianMs: 95
+        ).toJSON()
+        XCTAssertEqual(json.count, 4)
+        XCTAssertEqual(json["active_typing_sec"] as? Double, 6.4)
+        XCTAssertEqual(json["keys_per_active_min"] as? Double, 215.6)
+        XCTAssertEqual(json["iki_median_ms"] as? Double, 182)
+        XCTAssertEqual(json["hold_median_ms"] as? Double, 95)
+    }
+
+    func testPersonalBaselineTypingInputsAreOmittedWhenUnset() {
+        let json = TypingSessionData(typingTapCount: 3).toJSON()
+        for key in ["active_typing_sec", "keys_per_active_min", "iki_median_ms", "hold_median_ms"] {
+            XCTAssertNil(json[key], "\(key) must be absent when unset")
+        }
+    }
+
     func testEventsAreEquatable() {
         XCTAssertEqual(BehaviorEventInput.touch(1, durationMs: 40), .touch(1, durationMs: 40))
         XCTAssertNotEqual(BehaviorEventInput.touch(1, durationMs: 40), .touch(1, durationMs: 41))

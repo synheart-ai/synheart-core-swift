@@ -2,13 +2,11 @@ import Foundation
 import SwiftUI
 import SynheartCore
 
-struct ConsentSessionView: View {
+/// Step 3: start collecting, and watch HSI and uploads happen.
+struct SessionView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showSessionCode = false
-    @State private var showPermissionCode = false
-    @State private var showOptionalPermissions = false
-    @State private var showEffectivePermissions = false
     @State private var showSignalSources = false
 
     var body: some View {
@@ -16,88 +14,6 @@ struct ConsentSessionView: View {
             Form {
                 Section {
                     sessionGuide
-                }
-
-                Section {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Choose what this test session may collect and upload.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-
-                        ForEach(AppModel.ConsentKind.collection) { kind in
-                            Toggle(
-                                kind.title,
-                                isOn: Binding(
-                                    get: { model.requestedConsentValue(for: kind) },
-                                    set: { enabled in
-                                        Task { await model.setConsent(kind, enabled: enabled) }
-                                    }
-                                )
-                            )
-                            .padding(.vertical, 4)
-                            .disabled(!model.isInitialized || model.isBusy)
-                        }
-
-                        Divider()
-
-                        ReliableDisclosureGroup(
-                            "Sharing & optional permissions",
-                            isExpanded: $showOptionalPermissions
-                        ) {
-                            VStack(spacing: 8) {
-                                ForEach(AppModel.ConsentKind.optionalSharing) { kind in
-                                    Toggle(
-                                        kind.title,
-                                        isOn: Binding(
-                                            get: { model.requestedConsentValue(for: kind) },
-                                            set: { enabled in
-                                                Task { await model.setConsent(kind, enabled: enabled) }
-                                            }
-                                        )
-                                    )
-                                    .disabled(!model.isInitialized || model.isBusy)
-                                }
-                            }
-                            .padding(.top, 8)
-                        }
-
-                        ReliableDisclosureGroup(
-                            "Effective permissions",
-                            isExpanded: $showEffectivePermissions
-                        ) {
-                            VStack(spacing: 8) {
-                                ForEach(AppModel.ConsentKind.allCases) { kind in
-                                    permissionRow(
-                                        kind.title,
-                                        allowed: model.effectiveConsentValue(for: kind)
-                                    )
-                                }
-                                Divider()
-                                detailRow("Profile", model.requestedConsent.profileId, monospaced: true)
-                                detailRow("Tier", String(describing: model.requestedConsent.consentTier))
-                                detailRow("Version", model.effectiveConsent?.version ?? "Unavailable")
-                            }
-                            .padding(.top, 8)
-                        }
-
-                        Text("Optional sharing and runtime-enforced details stay tucked away until needed.")
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
-                    }
-                } header: {
-                    HStack {
-                        Text("Data permissions")
-                        Spacer()
-                        if model.isSavingConsent {
-                            ProgressView()
-                                .controlSize(.small)
-                                .accessibilityLabel("Saving data permissions")
-                        }
-                        CodeSnippetButton(accessibilityLabel: "View current data permission code") {
-                            ExampleHaptics.selection()
-                            showPermissionCode = true
-                        }
-                    }
                 }
 
                 if model.isRunning || hasCollectionActivity {
@@ -135,6 +51,51 @@ struct ConsentSessionView: View {
                             : "These counts are from the most recent session in this app process.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                    }
+                }
+
+                LiveHSISections()
+
+                Section("Cloud ingest") {
+                    CloudIngestionCard()
+                }
+
+                Section {
+                    ReliableDisclosureGroup("Signal sources", isExpanded: $showSignalSources) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            sourceRow(
+                                "Wear",
+                                detail: "Heart rate and RR → runtime",
+                                active: Synheart.isWearCollecting
+                            )
+                            sourceRow(
+                                "Behavior",
+                                detail: "Interaction → digital modality",
+                                active: Synheart.isBehaviorCollecting
+                            )
+                            sourceRow(
+                                "Phone",
+                                detail: "Motion and device context",
+                                active: Synheart.isPhoneCollecting
+                            )
+
+                            Divider()
+                            detailRow("Wear samples", "\(model.wearSampleCount)")
+                            detailRow("Carrying signal", "\(model.wearDataSampleCount)")
+                            if let sample = model.lastWearSample {
+                                detailRow("Latest HR", sample.hr.map { String(format: "%.1f bpm", $0) } ?? "No value")
+                                detailRow("Latest RMSSD", sample.hrvRmssd.map { String(format: "%.1f ms", $0) } ?? "No value")
+                                detailRow("RR intervals", "\(sample.rrIntervals?.count ?? 0)")
+                            }
+                            if !model.behaviorBreakdownDescription.isEmpty {
+                                detailRow("Behavior mix", model.behaviorBreakdownDescription)
+                            }
+
+                            Text(signalGuidance)
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.top, 8)
                     }
                 }
 
@@ -183,47 +144,6 @@ struct ConsentSessionView: View {
                     }
                 }
 
-                Section {
-                    ReliableDisclosureGroup("Signal sources", isExpanded: $showSignalSources) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            sourceRow(
-                                "Wear",
-                                detail: "Heart rate and RR → runtime",
-                                active: Synheart.isWearCollecting
-                            )
-                            sourceRow(
-                                "Behavior",
-                                detail: "Interaction → digital modality",
-                                active: Synheart.isBehaviorCollecting
-                            )
-                            sourceRow(
-                                "Phone",
-                                detail: "Motion and device context",
-                                active: Synheart.isPhoneCollecting
-                            )
-
-                            Divider()
-                            detailRow("Wear samples", "\(model.wearSampleCount)")
-                            detailRow("Carrying signal", "\(model.wearDataSampleCount)")
-                            if let sample = model.lastWearSample {
-                                detailRow("Latest HR", sample.hr.map { String(format: "%.1f bpm", $0) } ?? "No value")
-                                detailRow("Latest RMSSD", sample.hrvRmssd.map { String(format: "%.1f ms", $0) } ?? "No value")
-                                detailRow("RR intervals", "\(sample.rrIntervals?.count ?? 0)")
-                            }
-                            if !model.behaviorBreakdownDescription.isEmpty {
-                                detailRow("Behavior mix", model.behaviorBreakdownDescription)
-                            }
-
-                            Text(signalGuidance)
-                                .font(.caption)
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(.top, 8)
-                    }
-                } footer: {
-                    Text("Integration detail")
-                        .foregroundStyle(.tertiary)
-                }
             }
             .navigationTitle("Session")
             .onChange(of: model.isRunning) { _ in
@@ -235,13 +155,6 @@ struct ConsentSessionView: View {
                         effectiveConsent: model.effectiveConsent,
                         isRunning: model.isRunning
                     )
-                )
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
-            }
-            .sheet(isPresented: $showPermissionCode) {
-                SwiftCodeSheet(
-                    snippet: ExampleCodeSnippets.permissions(model.requestedConsent)
                 )
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
@@ -305,18 +218,6 @@ struct ConsentSessionView: View {
                         : (model.isRunning ? "Running" : "Stopped"),
                     complete: model.isRunning && !model.isStoppingSession
                 )
-            }
-
-            if model.isInitialized && !model.hasBehaviorConsent {
-                Button {
-                    ExampleHaptics.selection()
-                    Task { await model.setConsent(.behavior, enabled: true) }
-                } label: {
-                    Label("Enable Recommended Behavior Test", systemImage: "checkmark.shield.fill")
-                        .frame(maxWidth: .infinity, minHeight: 32)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(model.isBusy)
             }
         }
         .padding(.vertical, 6)
@@ -425,20 +326,6 @@ struct ConsentSessionView: View {
                 .foregroundStyle(.secondary)
         }
         .font(.subheadline)
-    }
-
-    private func permissionRow(_ title: String, allowed: Bool) -> some View {
-        HStack {
-            Label(
-                title,
-                systemImage: allowed ? "checkmark.circle.fill" : "minus.circle"
-            )
-            Spacer()
-            Text(allowed ? "Allowed" : "Blocked")
-                .foregroundStyle(.secondary)
-        }
-        .font(.caption)
-        .foregroundStyle(allowed ? .green : .secondary)
     }
 
     private func sourceRow(

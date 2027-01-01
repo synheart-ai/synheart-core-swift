@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// One tab per step of the SDK lifecycle, in the order a host app performs
+/// them. The Flutter and Kotlin examples use the same names and order.
 struct ContentView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -19,27 +21,27 @@ struct ContentView: View {
             }
         )) {
             SetupView {
-                selectedTab = .session
+                selectedTab = .consent
             }
-                .tabItem { Label("Setup", systemImage: "gearshape") }
+                .tabItem { Label("Setup", systemImage: "slider.horizontal.3") }
                 .tag(AppTab.setup)
 
-            ConsentSessionView()
-                .tabItem { Label("Session", systemImage: "waveform.path.ecg") }
+            ConsentView()
+                .tabItem { Label("Consent", systemImage: "hand.raised") }
+                .tag(AppTab.consent)
+
+            SessionView()
+                .tabItem { Label("Session", systemImage: "play.circle") }
                 .tag(AppTab.session)
 
-            HSIStateView()
-                .tabItem { Label("HSI", systemImage: "chart.xyaxis.line") }
-                .tag(AppTab.hsi)
+            SyncView(space: model.space)
+                .tabItem { Label("Sync", systemImage: "arrow.triangle.2.circlepath") }
+                .tag(AppTab.sync)
 
-            RuntimeDataView()
+            RuntimeView()
                 .environmentObject(parityRunner)
-                .tabItem { Label("Data", systemImage: "externaldrive") }
-                .tag(AppTab.data)
-
-            DiagnosticsView()
-                .tabItem { Label("Diagnostics", systemImage: "stethoscope") }
-                .tag(AppTab.diagnostics)
+                .tabItem { Label("Runtime", systemImage: "waveform.path.ecg") }
+                .tag(AppTab.runtime)
         }
         .overlay(alignment: .top) {
             if let error = model.lastError {
@@ -78,8 +80,8 @@ struct ContentView: View {
 
 private enum AppTab: Hashable {
     case setup
+    case consent
     case session
-    case hsi
-    case data
-    case diagnostics
+    case sync
+    case runtime
 }

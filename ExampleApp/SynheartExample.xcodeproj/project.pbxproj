@@ -12,10 +12,13 @@
 		A00000000000000000000002 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000002 /* AppModel.swift */; };
 		A00000000000000000000003 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000003 /* ContentView.swift */; };
 		A00000000000000000000004 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000004 /* SetupView.swift */; };
-		A00000000000000000000005 /* ConsentSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000005 /* ConsentSessionView.swift */; };
-		A00000000000000000000006 /* HSIStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000006 /* HSIStateView.swift */; };
-		A00000000000000000000007 /* RuntimeDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000007 /* RuntimeDataView.swift */; };
-		A00000000000000000000008 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000008 /* DiagnosticsView.swift */; };
+		A00000000000000000000005 /* SessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000005 /* SessionView.swift */; };
+		A00000000000000000000006 /* LiveHSISections.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000006 /* LiveHSISections.swift */; };
+		A00000000000000000000007 /* DailyScoresCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000007 /* DailyScoresCard.swift */; };
+		A00000000000000000000008 /* RuntimeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000008 /* RuntimeView.swift */; };
+		A0000000000000000000000D /* SyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000000D /* SyncView.swift */; };
+		A0000000000000000000000E /* ConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000000E /* ConsentView.swift */; };
+		A0000000000000000000000F /* CloudIngestionCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000000F /* CloudIngestionCard.swift */; };
 		A00000000000000000000009 /* UIComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000009 /* UIComponents.swift */; };
 		A0000000000000000000000B /* ParityLab.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000000C /* ParityLab.swift */; };
 		A0000000000000000000000A /* SynheartCore in Frameworks */ = {isa = PBXBuildFile; productRef = L00000000000000000000001 /* SynheartCore */; };
@@ -38,10 +41,13 @@
 		B00000000000000000000002 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		B00000000000000000000003 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		B00000000000000000000004 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
-		B00000000000000000000005 /* ConsentSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentSessionView.swift; sourceTree = "<group>"; };
-		B00000000000000000000006 /* HSIStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HSIStateView.swift; sourceTree = "<group>"; };
-		B00000000000000000000007 /* RuntimeDataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeDataView.swift; sourceTree = "<group>"; };
-		B00000000000000000000008 /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
+		B00000000000000000000005 /* SessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionView.swift; sourceTree = "<group>"; };
+		B00000000000000000000006 /* LiveHSISections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveHSISections.swift; sourceTree = "<group>"; };
+		B00000000000000000000007 /* DailyScoresCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyScoresCard.swift; sourceTree = "<group>"; };
+		B00000000000000000000008 /* RuntimeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeView.swift; sourceTree = "<group>"; };
+		B0000000000000000000000D /* SyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncView.swift; sourceTree = "<group>"; };
+		B0000000000000000000000E /* ConsentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentView.swift; sourceTree = "<group>"; };
+		B0000000000000000000000F /* CloudIngestionCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudIngestionCard.swift; sourceTree = "<group>"; };
 		B00000000000000000000009 /* UIComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIComponents.swift; sourceTree = "<group>"; };
 		B0000000000000000000000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B0000000000000000000000B /* SynheartExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SynheartExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -112,10 +118,13 @@
 				B00000000000000000000002 /* AppModel.swift */,
 				B00000000000000000000003 /* ContentView.swift */,
 				B00000000000000000000004 /* SetupView.swift */,
-				B00000000000000000000005 /* ConsentSessionView.swift */,
-				B00000000000000000000006 /* HSIStateView.swift */,
-				B00000000000000000000007 /* RuntimeDataView.swift */,
-				B00000000000000000000008 /* DiagnosticsView.swift */,
+				B00000000000000000000005 /* SessionView.swift */,
+				B00000000000000000000006 /* LiveHSISections.swift */,
+				B00000000000000000000007 /* DailyScoresCard.swift */,
+				B00000000000000000000008 /* RuntimeView.swift */,
+				B0000000000000000000000D /* SyncView.swift */,
+				B0000000000000000000000E /* ConsentView.swift */,
+				B0000000000000000000000F /* CloudIngestionCard.swift */,
 				B00000000000000000000009 /* UIComponents.swift */,
 				B0000000000000000000000C /* ParityLab.swift */,
 				B0000000000000000000000A /* Info.plist */,
@@ -300,10 +309,13 @@
 				A00000000000000000000002 /* AppModel.swift in Sources */,
 				A00000000000000000000003 /* ContentView.swift in Sources */,
 				A00000000000000000000004 /* SetupView.swift in Sources */,
-				A00000000000000000000005 /* ConsentSessionView.swift in Sources */,
-				A00000000000000000000006 /* HSIStateView.swift in Sources */,
-				A00000000000000000000007 /* RuntimeDataView.swift in Sources */,
-				A00000000000000000000008 /* DiagnosticsView.swift in Sources */,
+				A00000000000000000000005 /* SessionView.swift in Sources */,
+				A00000000000000000000006 /* LiveHSISections.swift in Sources */,
+				A00000000000000000000007 /* DailyScoresCard.swift in Sources */,
+				A00000000000000000000008 /* RuntimeView.swift in Sources */,
+				A0000000000000000000000D /* SyncView.swift in Sources */,
+				A0000000000000000000000E /* ConsentView.swift in Sources */,
+				A0000000000000000000000F /* CloudIngestionCard.swift in Sources */,
 				A00000000000000000000009 /* UIComponents.swift in Sources */,
 				A0000000000000000000000B /* ParityLab.swift in Sources */,
 			);

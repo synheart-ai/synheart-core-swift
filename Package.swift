@@ -2,7 +2,7 @@
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 //
 // Package: SynheartCore
-// Next release: 0.8.0
+// Next release: 0.9.0
 // License: Apache-2.0
 // Description: Synheart Core SDK for iOS — Unified HSI-compatible data collection,
 //              on-device state computation, and module orchestration.
@@ -32,7 +32,8 @@ let package = Package(
         // and accessed via RuntimeBridge.
         .package(url: "https://github.com/synheart-ai/synheart-behavior-swift", from: "0.4.0"),
         .package(url: "https://github.com/synheart-ai/synheart-session-swift", from: "0.2.1"),
-        .package(url: "https://github.com/synheart-ai/synheart-auth-swift", from: "0.1.0"),
+        // 0.1.5: `synheart_native_key_agreement` (Secure Enclave ECDH) for space sharing.
+        .package(url: "https://github.com/synheart-ai/synheart-auth-swift", from: "0.1.5"),
         // syni-swift dep intentionally omitted — SyniSwift has no tagged
         // release yet. SyniModule.swift is gated with `#if canImport(SyniSwift)`,
         // so the module compiles cleanly without the dep. To enable Syni in a

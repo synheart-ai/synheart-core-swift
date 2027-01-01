@@ -5,6 +5,8 @@ struct ServiceEndpoints: Equatable {
     let authBaseURL: String
     let consentBaseURL: String
     let syncBaseURL: String
+    /// Regional origin for data calls; `nil` when data lives on the main origin.
+    let dataHostURL: String?
 }
 
 /// Resolves service origins once so native ingest, authentication, consent, and
@@ -19,13 +21,14 @@ enum ServiceEndpointResolver {
             platformBaseURL: platform,
             authBaseURL: normalized(config.deviceAuthConfig?.authBaseUrl) ?? platform ?? "",
             consentBaseURL: normalized(config.consentConfig?.consentServiceUrl) ?? platform ?? "",
-            syncBaseURL: configuredSync ?? platform ?? ""
+            syncBaseURL: configuredSync ?? platform ?? "",
+            dataHostURL: normalized(config.cloudConfig?.dataHostUrl)
         )
     }
 
     private static func normalized(_ value: String?) -> String? {
-        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !trimmed.isEmpty else { return nil }
-        return trimmed.hasSuffix("/") ? String(trimmed.dropLast()) : trimmed
+        guard var trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        while trimmed.hasSuffix("/") { trimmed.removeLast() }
+        return trimmed.isEmpty ? nil : trimmed
     }
 }

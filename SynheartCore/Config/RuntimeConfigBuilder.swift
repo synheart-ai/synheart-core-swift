@@ -62,6 +62,14 @@ enum RuntimeConfigBuilder {
             result["api_base_url"] = platformBaseURL
         }
 
+        // Data calls for a project whose data lives in another region. The
+        // runtime sends ingest and HSI reads to `enterprise.cloud_url` and keeps
+        // device auth, consent and platform calls on `api_base_url`. Omitted
+        // when unset, so a single-region app sends exactly what it sent before.
+        if let dataHostURL = endpoints.dataHostURL {
+            result["enterprise"] = ["cloud_url": dataHostURL]
+        }
+
         if let dataDir {
             result["data_dir"] = dataDir
         }

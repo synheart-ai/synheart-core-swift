@@ -100,6 +100,7 @@ public class Synheart {
     private var hsiToSessionCancellable: AnyCancellable?
 
     private let hsiSubject = CurrentValueSubject<String?, Never>(nil)
+    private let hsiPayloadCache = HSIPayloadCache()
     private let typedHsiSubject = CurrentValueSubject<HSIState?, Never>(nil)
     private let vendorStreamSubject = PassthroughSubject<[String: Any], Never>()
     private let runtimeBehaviorEventSubject = PassthroughSubject<BehaviorEventInput, Never>()
@@ -262,6 +263,14 @@ public class Synheart {
     /// Get the current HSI state as a typed object.
     public static var currentHSIState: HSIState? {
         shared.typedHsiSubject.value
+    }
+
+    /// The latest HSI payload exactly as the runtime emitted it, decoded, or
+    /// `nil` before the first window. Use it where the whole payload must go
+    /// on untouched (for example an agent's `hsi.current`), since a parsed
+    /// ``HSIState`` cannot give it back. Decoded once per window and cached.
+    public static var currentHSIPayload: [String: Any]? {
+        shared.hsiPayloadCache.payload(for: shared.hsiSubject.value)
     }
 
     // MARK: - Metrics API
